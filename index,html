@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Control de Castigos</title>
+<style>
+body { font-family: Arial, sans-serif; background:#111; color:#eee; margin:0; padding:20px; text-align:center; }
+h1 { font-size:2.8rem; margin:0.5em 0; }
+.container { display:flex; gap:30px; justify-content:center; flex-wrap:wrap; max-width:1400px; margin:0 auto; }
+.persona { background:#222; padding:25px; border-radius:12px; width:380px; box-shadow:0 4px 15px rgba(0,0,0,0.5); }
+.time { font-size:4.5rem; font-weight:bold; color:#ff4444; margin:0.3em 0; letter-spacing: -2px; }
+.stats { font-size:1.4rem; margin:1em 0; }
+button { font-size:1.5rem; padding:14px 28px; margin:10px 6px; border:none; border-radius:8px; cursor:pointer; min-width:140px; }
+.btn-mayor { background:#e74c3c; color:white; }
+.btn-menor { background:#f39c12; color:white; }
+.btn-reset { background:#7f8c8d; color:white; }
+.btn-edit { background:#3498db; color:white; font-size:1.2rem; padding:8px 16px; }
+.historial { margin-top:25px; font-size:1rem; opacity:0.85; text-align:left; }
+.historial h3 { margin:0.8em 0 0.4em; }
+.historial ul { padding-left:20px; margin:0; }
+</style>
+</head>
+<body>
+
+<h1>Control de Castigos</h1>
+
+<div class="container">
+<div class="persona" id="p1">
+<h2 id="name1">Diego</h2>
+<div class="time" id="time1">--:--:--</div>
+<div class="stats">Mayores: <span id="major1">0</span> | Menores: <span id="minor1">0</span></div>
+<button class="btn-mayor" onclick="addInfraction(1,'major')">+ Mayor (1h)</button>
+<button class="btn-menor" onclick="addInfraction(1,'minor')">+ Menor (30min)</button>
+<button class="btn-reset" onclick="resetPerson(1)">Reiniciar</button>
+<div class="historial" id="history1"><h3>Historial (última semana)</h3><ul id="list1"></ul></div>
+</div>
+
+<div class="persona" id="p2">
+<h2 id="name2">Otra Persona</h2>
+<div class="time" id="time2">--:--:--</div>
+<div class="stats">Mayores: <span id="major2">0</span> | Menores: <span id="minor2">0</span></div>
+<button class="btn-mayor" onclick="addInfraction(2,'major')">+ Mayor (1h)</button>
+<button class="btn-menor" onclick="addInfraction(2,'minor')">+ Menor (30min)</button>
+<button class="btn-reset" onclick="resetPerson(2)">Reiniciar</button>
+<div class="historial" id="history2"><h3>Historial (última semana)</h3><ul id="list2"></ul></div>
+</div>
+</div>
+
+<script>
+const roomKey = new URLSearchParams(window.location.search).get('room') || 'default';
+const storageKey = 'castigos_' + roomKey;
+let data = JSON.parse(localStorage.getItem(storageKey)) || {
+person1: { name: 'Diego', minor: 0, major: 0, endTime: 0, history: [] },
+person2: { name: 'Otra', minor: 0, major: 0, endTime: 0, history: [] }
+};
+
+function saveData() {
+localStorage.setItem(storageKey, JSON.stringify(data));
+updateDisplay(1);
+updateDisplay(2);
+}
+
+function calculateTotalMinutes(p) {
+return (p.major * 60) + (p.minor *
